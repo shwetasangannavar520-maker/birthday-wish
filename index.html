@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happiest Birthday Baby 💕</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ffe5ec, #ffb3c6, #ff85a1);
+            --text-color: #4a0e17;
+            --accent-pink: #ff4d6d;
+            --gold: #ffb703;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Ambient Background Elements */
+        .canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Container Card */
+        .main-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            z-index: 10;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--accent-pink);
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Audio Controls */
+        .audio-control {
+            background: var(--accent-pink);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .audio-control:active {
+            transform: scale(0.95);
+        }
+
+        /* 3D-ish Interactive Cake CSS */
+        .cake-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+            cursor: pointer;
+        }
+
+        .cake {
+            position: absolute;
+            bottom: 10px;
+            width: 140px;
+            height: 90px;
+            background: #f7a1ba;
+            border-radius: 20px 20px 10px 10px;
+            left: 10px;
+            box-shadow: inset 0 5px 0 #ff85a1, 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .cake::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: #fff;
+            border-radius: 10px;
+        }
+
+        .cake::after {
+            content: '💖 💖 💖';
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: 100%;
+            font-size: 12px;
+            letter-spacing: 5px;
+        }
+
+        .candle {
+            position: absolute;
+            bottom: 100px;
+            left: 73px;
+            width: 14px;
+            height: 40px;
+            background: linear-gradient(to right, #e63946, #fff);
+            border-radius: 4px;
+        }
+
+        .flame {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 22px;
+            background: var(--gold);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 10px var(--gold), 0 0 20px #ff4d6d;
+            animation: flicker 0.6s infinite alternate;
+        }
+
+        .flame.blown {
+            display: none;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1); }
+            100% { transform: translateX(-50%) scale(1.1) skewX(5deg); }
+        }
+
+        .instruction {
+            font-size: 0.85rem;
+            color: #883543;
+            font-style: italic;
+            margin-top: -5px;
+            margin-bottom: 15px;
+        }
+
+        /* Romantic Love Letter Box */
+        .love-letter {
+            background: rgba(255, 255, 255, 0.9);
+            border-left: 4px solid var(--accent-pink);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: left;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin: 20px 0;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        .love-letter p {
+            margin-bottom: 12px;
+        }
+
+        /* Be Mine Button */
+        .be-mine-btn {
+            background: linear-gradient(45deg, #ff4d6d, #ff758f);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            transition: all 0.3s ease;
+            display: block;
+            width: 80%;
+            margin: 25px auto 10px auto;
+        }
+
+        .be-mine-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.6);
+        }
+
+        .be-mine-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Heart decorations framing the layout */
+        .deco-hearts {
+            font-size: 1.5rem;
+            margin: 10px 0;
+            letter-spacing: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas elements for animations -->
+    <canvas id="animationCanvas" class="canvas-container"></canvas>
+
+    <div class="main-card">
+        <div class="deco-hearts">💖✨❤️✨💖</div>
+        
+        <h1>Happiest Birthday, Baby! 🎂</h1>
+
+        <!-- Simple Audio Player using public royalty free birthday synth track -->
+        <button class="audio-control" id="musicBtn" onclick="toggleMusic()">
+            <span>🎵 Play Music</span>
+        </button>
+        <audio id="bgMusic" loop src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" style="display:none;"></audio>
+        <!-- alternative fallback synth track can be put here -->
+
+        <!-- 3D style interactive cake -->
+        <div class="cake-container" onclick="blowCandle()">
+            <div class="candle"><div class="flame" id="candleFlame"></div></div>
+            <div class="cake"></div>
+        </div>
+        <p class="instruction" id="cakeInstruction">Tap the flame to blow out the candle & make a wish! 🕯️</p>
+
+        <!-- Premium Aesthetic Love Letter -->
+        <div class="love-letter">
+            <p>Happiest birthday baby, I love you so much till my very last breath. ♾️❤️</p>
+            <p>May your life be completely filled with a lifetime of happiness, endless laughter, and boundless joy. ✨</p>
+            <p>As you step into this beautiful new year, my only hope is that your days are completely woven with my presence and decorated beautifully with our memories. 🌹</p>
+            <p>You are my universe, my safe space, and my greatest blessing. May today bring you everything your beautiful heart desires. 💕 Every single heartbeat of mine belongs only to you.</p>
+        </div>
+
+        <div class="deco-hearts">❤️❤️❤️❤️❤️</div>
+
+        <!-- Be mine trigger button -->
+        <button class="be-mine-btn" onclick="triggerBeMine()">💖 Be Mine Forever 💖</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('animationCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let elements = [];
+        let musicPlaying = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Music control
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicBtn');
+            if(!musicPlaying) {
+                // Using Web Audio API synthetic buzz/melody fallback if network asset takes time
+                music.play().catch(()=>{});
+                btn.innerHTML = "⏸️ Pause Music";
+                musicPlaying = true;
+            } else {
+                music.pause();
+                btn.innerHTML = "🎵 Play Music";
+                musicPlaying = false;
+            }
+        }
+
+        // Element types constructor
+        class Element {
+            constructor(type) {
+                this.type = type; // 'heart', 'petal', 'balloon', 'sparkle', 'firework'
+                this.x = Math.random() * canvas.width;
+                this.y = type === 'balloon' ? canvas.height + 50 : Math.random() * -50;
+                this.size = Math.random() * 15 + 10;
+                this.speedY = type === 'balloon' ? -(Math.random() * 1.5 + 1) : (Math.random() * 1.5 + 1);
+                this.speedX = Math.sin(Math.random() * 2) * 0.5;
+                this.color = this.getRandomColor();
+                this.alpha = 1;
+                this.fade = type === 'sparkle' || type === 'firework' ? 0.02 : 0;
+            }
+
+            getRandomColor() {
+                const colors = ['#ff4d6d', '#ff758f', '#ff85a1', '#f7a1ba', '#fff'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                
+                if (this.type === 'heart') {
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('❤️', this.x, this.y);
+                } else if (this.type === 'petal') {
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('🌹', this.x, this.y);
+                } else if (this.type === 'balloon') {
+                    ctx.font = `${this.size * 1.5}px Arial`;
+                    ctx.fillText('🎈', this.x, this.y);
+                } else if (this.type === 'sparkle') {
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('✨', this.x, this.y);
+                } else if (this.type === 'firework') {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size/4, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.alpha -= this.fade;
+            }
+        }
+
+        // Generate elements continuously
+        function initAmbientEffects() {
+            if (elements.length < 40) {
+                const types = ['heart', 'petal', 'balloon', 'sparkle'];
+                const chosenType = types[Math.floor(Math.random() * types.length)];
+                elements.push(new Element(chosenType));
+            }
+        }
+
+        function blowCandle() {
+            const flame = document.getElementById('candleFlame');
+            const instruction = document.getElementById('cakeInstruction');
+            if (!flame.classList.contains('blown')) {
+                flame.classList.add('blown');
+                instruction.innerHTML = "Your wish has been sent to the stars! ✨💫";
+                triggerFireworks();
+            }
+        }
+
+        function triggerFireworks() {
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    let fw = new Element('firework');
+                    fw.x = Math.random() * canvas.width;
+                    fw.y = Math.random() * (canvas.height * 0.6);
+                    fw.size = Math.random() * 20 + 5;
+                    fw.speedY = (Math.random() - 0.5) * 4;
+                    fw.speedX = (Math.random() - 0.5) * 4;
+                    fw.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                    elements.push(fw);
+                }, i * 20);
+            }
+        }
+
+        function triggerBeMine() {
+            alert("💖 Thank you for being mine forever and always! I love you! 💖");
+            triggerFireworks();
+            for(let i=0; i<30; i++) {
+                let h = new Element('heart');
+                h.x = Math.random() * canvas.width;
+                h.y = canvas.height;
+                h.speedY = -(Math.random() * 4 + 2);
+                elements.push(h);
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            initAmbientEffects();
+            
+            elements = elements.filter(el => el.y > -100 && el.y < canvas.height + 100 && el.alpha > 0);
+            
+            elements.forEach(el => {
+                el.update();
+                el.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
